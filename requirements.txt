@@ -1,0 +1,7 @@
+datasets==3.1.0
+Faker==40.63.0
+sentence-transformers==3.2.1
+torch>=2.4  # CPU build locally; Kaggle uses its preinstalled CUDA build
+transformers==4.44.2
+vec2text==0.0.13
+huggingface_hub==0.36.2
