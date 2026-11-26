@@ -4,3 +4,4 @@ __pycache__/
 results/raw/
 .env
 tmp_trainer/
+dist/
