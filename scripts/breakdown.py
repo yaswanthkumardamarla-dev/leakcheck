@@ -2,7 +2,7 @@
 
     python -m scripts.breakdown results/gpu-1000.json [--setting defense=none,steps=20,beam=1]
 
-Splits dates by how they're written, amounts by digit count, and the rest by record type, to show
+Splits dates by how they're written, amounts by meaningful digits, and the rest by record type, to show
 which formats leak.
 """
 import argparse
@@ -18,8 +18,11 @@ def group_of(kind: str, value: str, parts: list[str], domain: str) -> str:
             return "in words (March 3, 2024)"
         return "ISO (2024-03-03)" if value[4] == "-" else "US numeric (03/03/2024)"
     if kind == "amount":
-        whole = parts[0].split(".")[0]
-        return f"{len(whole)} digits" + (" with cents" if "." in value else "")
+        # Meaningful digits: every digit of an amount with cents; otherwise all but trailing zeros
+        # ($130,000 has 2, $480.37 has 5).
+        digits = parts[0]
+        n = len(digits.replace(".", "")) if "." in digits else len(digits.rstrip("0") or "0")
+        return f"{min(n, 5)}{'+' if n >= 5 else ''} meaningful digits"
     return domain
 
 
