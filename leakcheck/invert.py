@@ -29,6 +29,7 @@ def main(argv: list[str] | None = None):
     p.add_argument("--steps", type=int, default=20, help="correction steps (default 20)")
     p.add_argument("--defense", default="none", help=f"apply a defense first, from: {', '.join(defenses.SPECS)}")
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--show-steps", action="store_true", help="print the guess after every correction step")
     args = p.parse_args(argv)
 
     texts = list(args.texts)
@@ -47,7 +48,14 @@ def main(argv: list[str] | None = None):
         stored = defenses.apply(args.defense, torch.cat([emb, calibration]), args.seed)[: len(texts)]
     else:
         stored = defenses.apply(args.defense, emb, args.seed)
-    guesses = inverter.invert(stored, steps=args.steps)
+    if args.show_steps:
+        for step, step_guesses in inverter.invert_steps(stored, steps=args.steps):
+            for i, g in enumerate(step_guesses):
+                prefix = f"[{i + 1}] " if len(texts) > 1 else ""
+                print(f"step {step:>2}  {prefix}{' '.join(g.split())}", flush=True)
+        guesses = step_guesses
+    else:
+        guesses = inverter.invert(stored, steps=args.steps)
 
     for text, guess in zip(texts, guesses):
         n_tokens = len(embedder.tokenizer(text).input_ids)

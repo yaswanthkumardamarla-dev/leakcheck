@@ -1,0 +1,96 @@
+{
+  "config": {
+    "records": 200,
+    "steps": [
+      0,
+      1
+    ],
+    "beam": 1,
+    "defenses": [
+      "none"
+    ],
+    "utility": false,
+    "utility_docs": null,
+    "batch": 64,
+    "seed": 0,
+    "name": "cpu-steps0-200",
+    "out": "C:\\Users\\Yaswanth\\AppData\\Local\\Temp\\claude\\6858ba29761f4c50\\71aeb5ac-26fa-48af-8ae8-8cb3dbe83788\\scratchpad\\results",
+    "leakcheck_version": "0.2.1"
+  },
+  "environment": {
+    "device": "cpu",
+    "gpu": null,
+    "torch": "2.15.0+cpu",
+    "python": "3.12.10"
+  },
+  "load_seconds": 10.7,
+  "utility": {},
+  "settings": {
+    "defense=none,steps=0,beam=1": {
+      "records": 200,
+      "any_exact": 0.815,
+      "token_f1": 0.3978080623244961,
+      "by_kind": {
+        "name": {
+          "n": 200,
+          "exact": 0.81,
+          "partial_or_better": 0.985
+        },
+        "date": {
+          "n": 149,
+          "exact": 0.0,
+          "partial_or_better": 0.020134228187919462
+        },
+        "amount": {
+          "n": 134,
+          "exact": 0.014925373134328358,
+          "partial_or_better": 0.09701492537313433
+        },
+        "email": {
+          "n": 49,
+          "exact": 0.0,
+          "partial_or_better": 0.04081632653061224
+        },
+        "phone": {
+          "n": 67,
+          "exact": 0.0,
+          "partial_or_better": 0.0
+        }
+      },
+      "seconds": 11.4
+    },
+    "defense=none,steps=1,beam=1": {
+      "records": 200,
+      "any_exact": 0.87,
+      "token_f1": 0.5196200241099003,
+      "by_kind": {
+        "name": {
+          "n": 200,
+          "exact": 0.865,
+          "partial_or_better": 0.995
+        },
+        "date": {
+          "n": 149,
+          "exact": 0.006711409395973154,
+          "partial_or_better": 0.040268456375838924
+        },
+        "amount": {
+          "n": 134,
+          "exact": 0.014925373134328358,
+          "partial_or_better": 0.1044776119402985
+        },
+        "email": {
+          "n": 49,
+          "exact": 0.0,
+          "partial_or_better": 0.04081632653061224
+        },
+        "phone": {
+          "n": 67,
+          "exact": 0.0,
+          "partial_or_better": 0.0
+        }
+      },
+      "seconds": 35.3
+    }
+  }
+}

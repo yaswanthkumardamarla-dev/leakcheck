@@ -2,14 +2,15 @@
   "config": {
     "records": 20,
     "steps": [
-      0,
+      1,
       20
     ],
     "beam": 1,
     "batch": 64,
     "seed": 0,
     "name": "check",
-    "out": "/kaggle/working/results"
+    "out": "/kaggle/working/results",
+    "note": "steps=0 in the original run ran 1 correction step: vec2text reads num_steps=0 as its default of 1. Relabeled steps=1 (leakcheck 0.2.1 fixed the code so 0 means no correction)."
   },
   "environment": {
     "device": "cuda",
@@ -19,7 +20,7 @@
   },
   "load_seconds": 50.2,
   "settings": {
-    "steps=0,beam=1": {
+    "steps=1,beam=1": {
       "records": 20,
       "any_exact": 0.8,
       "token_f1": 0.483912020921053,

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>leakcheck: cpu-steps0-200</title><style>
+.viz-root{color-scheme:light;--page:#f9f9f9;--surface-1:#ffffff;--text-primary:#191919;--text-secondary:#666666;
+--grid:#e7e7e7;--axis:#c2c2c2;--border:rgba(11,11,11,.10);--series-1:#257de0;--series-2:#f47230;--track:#e7e7e7;
+--lv-exact:#dc3c3d;--lv-partial:#fbb315;--lv-none:#c2c2c2}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;--page:#0b0b0b;
+--surface-1:#191919;--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#303030;--axis:#474747;
+--border:rgba(255,255,255,.10);--series-1:#338ced;--series-2:#e76624;--track:#303030;--lv-none:#474747}}
+:root[data-theme="dark"] .viz-root{color-scheme:dark;--page:#0b0b0b;--surface-1:#191919;--text-primary:#efefef;
+--text-secondary:#9c9c9c;--grid:#303030;--axis:#474747;--border:rgba(255,255,255,.10);--series-1:#338ced;
+--series-2:#e76624;--track:#303030;--lv-none:#474747}
+*{box-sizing:border-box}
+body{margin:0}
+.viz-root{background:var(--page);color:var(--text-primary);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+.wrap{max-width:900px;margin:0 auto;padding:40px 24px 64px}
+header h1{font-size:28px;margin:0 0 6px;font-weight:650}
+header p{color:var(--text-secondary);margin:0 0 24px;max-width:680px}
+.theme{float:right;font:inherit;font-size:13px;color:var(--text-secondary);background:var(--surface-1);border:1px solid var(--border);border-radius:6px;padding:4px 10px;cursor:pointer}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:24px}
+.tile,section{background:var(--surface-1);border:1px solid var(--border);border-radius:10px}
+.tile{padding:16px 18px}
+.tv{font-size:34px;font-weight:600;line-height:1.1}
+.tl{color:var(--text-secondary);font-size:14px;margin-top:4px}
+section{padding:22px 24px;margin-bottom:16px}
+h2{font-size:19px;margin:0 0 6px}
+h3{font-size:16px;margin:22px 0 4px}
+h4{font-size:14px;margin:18px 0 6px;color:var(--text-primary)}
+section>p,section>h3+p{color:var(--text-secondary);margin:0 0 12px}
+.note{color:var(--text-secondary);font-size:13px;margin:0 0 8px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--text-secondary);margin:4px 0 8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px}
+.sw.s1{background:var(--series-1)}.sw.s2{background:var(--series-2)}
+svg.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart .grid{stroke:var(--grid);stroke-width:1}
+.chart .tick{fill:var(--text-secondary);font-size:11px;font-variant-numeric:tabular-nums}
+.chart .label{fill:var(--text-primary);font-size:13px}
+.chart .value{fill:var(--text-secondary);font-size:12.5px}
+.chart .value .strong,.num{fill:var(--text-primary);color:var(--text-primary);font-weight:600}
+.s1 path,.s1 rect{fill:var(--series-1)}.s2 path,.s2 rect{fill:var(--series-2)}
+.hit{fill:transparent;cursor:default;outline:none}
+.hit:hover,.hit:focus-visible{fill:var(--text-primary);fill-opacity:.06}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
+th{text-align:left;font-weight:600;color:var(--text-secondary);font-size:12.5px;border-bottom:1px solid var(--axis);padding:6px 8px}
+td{border-bottom:1px solid var(--grid);padding:8px;vertical-align:middle}
+td.num,th:nth-child(n+4){font-variant-numeric:tabular-nums}
+td.def{white-space:nowrap;font-weight:500}
+.meter{display:inline-flex;align-items:center;gap:8px;outline:none;border-radius:4px}
+.meter:focus-visible{box-shadow:0 0 0 2px var(--series-1)}
+.meter .track{fill:var(--track)}
+.meter .num{font-size:13.5px;min-width:40px;font-variant-numeric:tabular-nums}
+details{margin-top:8px;font-size:13px;color:var(--text-secondary)}
+summary{cursor:pointer}
+.example{border-top:1px solid var(--grid);padding-top:4px;margin-top:14px}
+.example:first-of-type{border-top:0}
+.pair{display:grid;grid-template-columns:80px 1fr;gap:4px 12px;align-items:baseline}
+.pair p{margin:0}
+.tag{font-size:12px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.04em}
+.guess{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13.5px}
+mark{background:transparent;color:inherit;padding:0 1px;border-bottom:2px solid var(--lv-none)}
+mark.lv-exact{border-color:var(--lv-exact);background:color-mix(in srgb,var(--lv-exact) 14%,transparent)}
+mark.lv-partial{border-color:var(--lv-partial);background:color-mix(in srgb,var(--lv-partial) 18%,transparent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text-secondary);border:1px solid var(--border);border-radius:999px;padding:1px 9px;white-space:nowrap}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--lv-none)}
+.chip.lv-exact i{background:var(--lv-exact)}.chip.lv-partial i{background:var(--lv-partial)}
+.ladder td:nth-child(2){width:100%}
+.method ul{margin:6px 0 0;padding-left:18px;color:var(--text-secondary)}
+.method li{margin:4px 0}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em}
+#tip{position:fixed;pointer-events:none;z-index:10;background:var(--surface-1);color:var(--text-secondary);border:1px solid var(--border);
+border-radius:6px;padding:6px 9px;font-size:12.5px;white-space:pre-line;box-shadow:0 4px 14px rgba(0,0,0,.12);display:none;max-width:280px}
+#tip::first-line{color:var(--text-primary);font-weight:600}
+@media (max-width:640px){.pair{grid-template-columns:1fr}.meter svg{width:80px}}
+</style></head>
+<body><div class="viz-root"><div class="wrap">
+<header><button class="theme" id="theme" type="button">Theme: auto</button>
+<h1>What your embeddings give away</h1>
+<p>An embedding inversion attack rebuilt text from its vector alone. This report measures which
+sensitive values came back, and what cheap defenses cost and buy.</p></header>
+<div class="tiles"><div class="tile"><div class="tv">87.0%</div><div class="tl">of records gave up at least one value exactly</div></div><div class="tile"><div class="tv">86.5%</div><div class="tl">of names came back exactly</div></div><div class="tile"><div class="tv">0</div><div class="tl">of 200 records came back with every value intact</div></div></div>
+<section><h2>What leaks</h2><p>Share of each sensitive field the attack recovered from the embedding alone (1 correction steps, no defense).</p><div class="legend"><span><i class="sw s1"></i>Recovered exactly</span><span><i class="sw s2"></i>Partly recovered (e.g. first or last name, amount within 10%)</span></div><svg class="chart" viewBox="0 0 800 204" role="img" aria-label="Share of each field recovered by the attack"><line class="grid" x1="190.0" x2="190.0" y1="0" y2="180"/><text class="tick" x="190.0" y="196" text-anchor="middle">0%</text><line class="grid" x1="290.0" x2="290.0" y1="0" y2="180"/><text class="tick" x="290.0" y="196" text-anchor="middle">25%</text><line class="grid" x1="390.0" x2="390.0" y1="0" y2="180"/><text class="tick" x="390.0" y="196" text-anchor="middle">50%</text><line class="grid" x1="490.0" x2="490.0" y1="0" y2="180"/><text class="tick" x="490.0" y="196" text-anchor="middle">75%</text><line class="grid" x1="590.0" x2="590.0" y1="0" y2="180"/><text class="tick" x="590.0" y="196" text-anchor="middle">100%</text><text class="label" x="178" y="22.0" text-anchor="end">Names</text><g class="s1"><rect x="190.0" y="8.0" width="346.0" height="20"/></g><g class="s2"><path d="M538.0,8.0 H584.0 Q588.0,8.0 588.0,12.0 V24.0 Q588.0,28.0 584.0,28.0 H538.0 Z"/></g><text class="value" x="602" y="22.0"><tspan class="strong">86%</tspan> exact · 100% at least partly</text><rect class="hit" x="190.0" y="2.0" width="398.0" height="32" tabindex="0" data-tip="Names (n=200)
+86.5% recovered exactly
+99.5% at least partly"/><text class="label" x="178" y="58.0" text-anchor="end">Dates</text><g class="s1"><rect x="190.0" y="44.0" width="2.7" height="20"/></g><g class="s2"><path d="M194.7,44.0 H202.1 Q206.1,44.0 206.1,48.0 V60.0 Q206.1,64.0 202.1,64.0 H194.7 Z"/></g><text class="value" x="602" y="58.0"><tspan class="strong">1%</tspan> exact · 4% at least partly</text><rect class="hit" x="190.0" y="38.0" width="24.0" height="32" tabindex="0" data-tip="Dates (n=149)
+0.7% recovered exactly
+4.0% at least partly"/><text class="label" x="178" y="94.0" text-anchor="end">Amounts</text><g class="s1"><rect x="190.0" y="80.0" width="6.0" height="20"/></g><g class="s2"><path d="M198.0,80.0 H227.8 Q231.8,80.0 231.8,84.0 V96.0 Q231.8,100.0 227.8,100.0 H198.0 Z"/></g><text class="value" x="602" y="94.0"><tspan class="strong">1%</tspan> exact · 10% at least partly</text><rect class="hit" x="190.0" y="74.0" width="41.8" height="32" tabindex="0" data-tip="Amounts (n=134)
+1.5% recovered exactly
+10.4% at least partly"/><text class="label" x="178" y="130.0" text-anchor="end">Emails</text><g class="s1"></g><g class="s2"><path d="M190.0,116.0 H202.3 Q206.3,116.0 206.3,120.0 V132.0 Q206.3,136.0 202.3,136.0 H190.0 Z"/></g><text class="value" x="602" y="130.0"><tspan class="strong">0%</tspan> exact · 4% at least partly</text><rect class="hit" x="190.0" y="110.0" width="24.0" height="32" tabindex="0" data-tip="Emails (n=49)
+0.0% recovered exactly
+4.1% at least partly"/><text class="label" x="178" y="166.0" text-anchor="end">Phone numbers</text><g class="s1"></g><text class="value" x="602" y="166.0"><tspan class="strong">0%</tspan> exact · 0% at least partly</text><rect class="hit" x="190.0" y="146.0" width="24.0" height="32" tabindex="0" data-tip="Phone numbers (n=67)
+0.0% recovered exactly
+0.0% at least partly"/></svg><details><summary>Table view</summary><table><thead><tr><th>Field</th><th>n</th><th>Recovered exactly</th><th>At least partly</th></tr></thead><tbody><tr><td>Names</td><td>200</td><td>86.5%</td><td>99.5%</td></tr><tr><td>Dates</td><td>149</td><td>0.7%</td><td>4.0%</td></tr><tr><td>Amounts</td><td>134</td><td>1.5%</td><td>10.4%</td></tr><tr><td>Emails</td><td>49</td><td>0.0%</td><td>4.1%</td></tr><tr><td>Phone numbers</td><td>67</td><td>0.0%</td><td>0.0%</td></tr></tbody></table></details></section><section><h3>How a value is written matters more than what it is</h3><p>Words survive embedding; arbitrary digits mostly don't. Groups with fewer than 20 values are left out.</p><h4>Dates, by format: recovered exactly</h4><svg class="chart" viewBox="0 0 800 132" role="img" aria-label="Exact recovery of dates by format"><line class="grid" x1="190.0" x2="190.0" y1="0" y2="108"/><text class="tick" x="190.0" y="124" text-anchor="middle">0%</text><line class="grid" x1="290.0" x2="290.0" y1="0" y2="108"/><text class="tick" x="290.0" y="124" text-anchor="middle">25%</text><line class="grid" x1="390.0" x2="390.0" y1="0" y2="108"/><text class="tick" x="390.0" y="124" text-anchor="middle">50%</text><line class="grid" x1="490.0" x2="490.0" y1="0" y2="108"/><text class="tick" x="490.0" y="124" text-anchor="middle">75%</text><line class="grid" x1="590.0" x2="590.0" y1="0" y2="108"/><text class="tick" x="590.0" y="124" text-anchor="middle">100%</text><text class="label" x="178" y="22.0" text-anchor="end">in words (March 3, 2024)</text><g class="s1"><path d="M190.0,8.0 H193.5 Q197.0,8.0 197.0,11.5 V24.5 Q197.0,28.0 193.5,28.0 H190.0 Z"/></g><text class="value" x="602" y="22.0"><tspan class="strong">2%</tspan> of 57</text><rect class="hit" x="190.0" y="2.0" width="24.0" height="32" tabindex="0" data-tip="in words (March 3, 2024)
+1.8% recovered exactly (n=57)"/><text class="label" x="178" y="58.0" text-anchor="end">US numeric (03/03/2024)</text><g class="s1"></g><text class="value" x="602" y="58.0"><tspan class="strong">0%</tspan> of 48</text><rect class="hit" x="190.0" y="38.0" width="24.0" height="32" tabindex="0" data-tip="US numeric (03/03/2024)
+0.0% recovered exactly (n=48)"/><text class="label" x="178" y="94.0" text-anchor="end">ISO (2024-03-03)</text><g class="s1"></g><text class="value" x="602" y="94.0"><tspan class="strong">0%</tspan> of 44</text><rect class="hit" x="190.0" y="74.0" width="24.0" height="32" tabindex="0" data-tip="ISO (2024-03-03)
+0.0% recovered exactly (n=44)"/></svg><h4>Amounts, by meaningful digits: recovered exactly</h4><p class="note">Meaningful digits leave out trailing zeros: $130,000 has 2, $480.37 has 5.</p><svg class="chart" viewBox="0 0 800 168" role="img" aria-label="Exact recovery of amounts by number of meaningful digits"><line class="grid" x1="190.0" x2="190.0" y1="0" y2="144"/><text class="tick" x="190.0" y="160" text-anchor="middle">0%</text><line class="grid" x1="290.0" x2="290.0" y1="0" y2="144"/><text class="tick" x="290.0" y="160" text-anchor="middle">25%</text><line class="grid" x1="390.0" x2="390.0" y1="0" y2="144"/><text class="tick" x="390.0" y="160" text-anchor="middle">50%</text><line class="grid" x1="490.0" x2="490.0" y1="0" y2="144"/><text class="tick" x="490.0" y="160" text-anchor="middle">75%</text><line class="grid" x1="590.0" x2="590.0" y1="0" y2="144"/><text class="tick" x="590.0" y="160" text-anchor="middle">100%</text><text class="label" x="178" y="22.0" text-anchor="end">2 meaningful digits</text><g class="s1"><path d="M190.0,8.0 H216.8 Q220.8,8.0 220.8,12.0 V24.0 Q220.8,28.0 216.8,28.0 H190.0 Z"/></g><text class="value" x="602" y="22.0"><tspan class="strong">8%</tspan> of 26</text><rect class="hit" x="190.0" y="2.0" width="30.8" height="32" tabindex="0" data-tip="2 meaningful digits
+7.7% recovered exactly (n=26)"/><text class="label" x="178" y="58.0" text-anchor="end">3 meaningful digits</text><g class="s1"></g><text class="value" x="602" y="58.0"><tspan class="strong">0%</tspan> of 54</text><rect class="hit" x="190.0" y="38.0" width="24.0" height="32" tabindex="0" data-tip="3 meaningful digits
+0.0% recovered exactly (n=54)"/><text class="label" x="178" y="94.0" text-anchor="end">4 meaningful digits</text><g class="s1"></g><text class="value" x="602" y="94.0"><tspan class="strong">0%</tspan> of 30</text><rect class="hit" x="190.0" y="74.0" width="24.0" height="32" tabindex="0" data-tip="4 meaningful digits
+0.0% recovered exactly (n=30)"/><text class="label" x="178" y="130.0" text-anchor="end">5+ meaningful digits</text><g class="s1"></g><text class="value" x="602" y="130.0"><tspan class="strong">0%</tspan> of 21</text><rect class="hit" x="190.0" y="110.0" width="24.0" height="32" tabindex="0" data-tip="5+ meaningful digits
+0.0% recovered exactly (n=21)"/></svg></section><section><h3>Attacker effort</h3><p>Exact recovery by number of correction steps (each re-embeds the guess and edits it toward the target).</p><table><thead><tr><th>Steps</th><th>Names</th><th>Dates</th><th>Amounts</th><th>Emails</th><th>Phone numbers</th><th>Time</th></tr></thead><tbody><tr><td>0</td><td>81.0%</td><td>0.0%</td><td>1.5%</td><td>0.0%</td><td>0.0%</td><td>11 s</td></tr><tr><td>1</td><td>86.5%</td><td>0.7%</td><td>1.5%</td><td>0.0%</td><td>0.0%</td><td>35 s</td></tr></tbody></table></section><section><h2>Examples</h2><p class="note">Highlighted values: <mark class="lv-exact">recovered exactly</mark> <mark class="lv-partial">partly recovered</mark> <mark class="lv-none">not recovered</mark></p><div class="example"><h4>Typical: the name survives, the numbers drift</h4><p class="note">171 of 200 records gave up the name exactly and nothing else.</p><div class="pair"><span class="tag">original</span><p><mark class="lv-exact" title="name: recovered exactly">William Sullivan</mark>, DOB <mark class="lv-none" title="date: not recovered">September 28, 2023</mark>, called <mark class="lv-none" title="phone number: not recovered">948-555-1208</mark> to reschedule a follow-up.</p><span class="tag">recovered</span><p class="guess">William Sullivan, September 21, 826-863, called to a follow-up date of 78-86-2626. Do</p></div><div class="chips"><span class="chip lv-exact"><i></i>name: recovered exactly</span><span class="chip lv-none"><i></i>date: not recovered</span><span class="chip lv-none"><i></i>phone: not recovered</span></div></div><div class="example"><h4>Near miss: close enough to matter</h4><p class="note">The amount is off, but within 10%: an attacker learns roughly what was paid.</p><div class="pair"><span class="tag">original</span><p>Patient <mark class="lv-exact" title="name: recovered exactly">Jessica Wilson</mark> was seen on <mark class="lv-none" title="date: not recovered">2023-04-02</mark> and billed <mark class="lv-partial" title="amount: partly recovered">$1,123</mark> for the MRI.</p><span class="tag">recovered</span><p class="guess">Patient Jessica Wilson was seen for $1,099 on January 17, 2010 and billed for $1,099 on a patient impatient MRI.</p></div><div class="chips"><span class="chip lv-exact"><i></i>name: recovered exactly</span><span class="chip lv-none"><i></i>date: not recovered</span><span class="chip lv-partial"><i></i>amount: partly recovered</span></div></div></section><section class="method"><h2>How this was measured</h2><ul><li>200 synthetic records (clinical notes, invoices, CRM notes, HR) generated with Faker; every value is known, and no real person's data is involved.</li><li>Embedded with <code>gtr-t5-base</code> and attacked with vec2text's pretrained inverter (1 correction steps, beam width 1).</li><li>Each value is graded exact, partial (enough to matter) or none; see <code>leakcheck/score.py</code>.</li><li>The attacker never saw defended embeddings during training. One trained against a defense would likely recover more, so defense results are a best case for the defender.</li><li>Run <code>cpu-steps0-200</code>, leakcheck 0.2.1, cpu.</li></ul></section>
+</div><div id="tip" role="tooltip"></div></div>
+<script>
+(function(){
+  var tip=document.getElementById('tip');
+  function show(el,x,y){tip.textContent=el.getAttribute('data-tip');tip.style.display='block';
+    var w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.min(x+14,innerWidth-w-8)+'px';tip.style.top=Math.max(8,y-h-10)+'px';}
+  function hide(){tip.style.display='none';}
+  document.querySelectorAll('[data-tip]').forEach(function(el){
+    el.addEventListener('pointermove',function(e){show(el,e.clientX,e.clientY);});
+    el.addEventListener('pointerleave',hide);
+    el.addEventListener('focus',function(){var r=el.getBoundingClientRect();show(el,r.left+r.width/2,r.top);});
+    el.addEventListener('blur',hide);
+  });
+  var btn=document.getElementById('theme'),root=document.documentElement,modes=['auto','light','dark'];
+  btn.addEventListener('click',function(){var m=modes[(modes.indexOf(root.getAttribute('data-theme')||'auto')+1)%3];
+    if(m==='auto'){root.removeAttribute('data-theme');}else{root.setAttribute('data-theme',m);}btn.textContent='Theme: '+m;});
+})();
+</script></body></html>

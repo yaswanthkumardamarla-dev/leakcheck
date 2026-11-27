@@ -41,8 +41,9 @@ steps) on a Kaggle T4 GPU. Full numbers: [results/defenses-1000.json](results/de
 | email | 4.8% | 28.0% |
 | phone | 0.6% | 0.6% |
 
-**1. Names are not protected at all.** In an earlier run, 88% came back exactly with *zero*
-correction steps: one pass of the inverter, a fraction of a second per record on a GPU.
+**1. Names are not protected at all.** The inverter's first guess alone, before any correction,
+gets 81% of names exactly ([results/cpu-steps0-200.json](results/cpu-steps0-200.json), 200 records);
+one correction step brings it to 86.5%. Each is a fraction of a second per record on a GPU.
 
 **2. How a value is written matters more than what it is.** Words survive embedding; arbitrary
 digits mostly don't, likely because the tokenizer splits them into small pieces the inverter can't
