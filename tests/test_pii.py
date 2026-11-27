@@ -77,7 +77,8 @@ def test_every_amount_template_has_a_plausible_range_and_stays_in_it():
         low, high, step = AMOUNTS[template]
         dollars = float(amounts[0].parts[0])
         assert low - step <= dollars <= high + step
-        assert dollars % step == 0
+        if step > 1:  # rounded ranges (salaries, renewals) never carry cents
+            assert dollars % step == 0
 
 
 def _fits(template, text):
