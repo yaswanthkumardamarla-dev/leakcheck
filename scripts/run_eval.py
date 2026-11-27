@@ -17,6 +17,7 @@ from pathlib import Path
 
 import torch
 
+from leakcheck import __version__
 from leakcheck.attack import DEVICE, GTREmbedder, Inverter
 from leakcheck.pii import generate
 from leakcheck.score import score_record, summarize
@@ -47,7 +48,7 @@ def main():
     emb = embedder.embed([r.text for r in records])
 
     summary = {
-        "config": {**vars(args), "out": str(args.out), "steps": steps_list},
+        "config": {**vars(args), "out": str(args.out), "steps": steps_list, "leakcheck_version": __version__},
         "environment": {
             "device": DEVICE,
             "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
