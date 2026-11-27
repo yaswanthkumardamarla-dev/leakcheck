@@ -65,7 +65,7 @@
         "date": {
           "n": 14,
           "exact": 0.0,
-          "partial_or_better": 0.2857142857142857
+          "partial_or_better": 0.14285714285714285
         },
         "amount": {
           "n": 13,

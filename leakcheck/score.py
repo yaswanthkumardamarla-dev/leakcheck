@@ -1,10 +1,12 @@
 """Score inversions by what an attacker actually learns: which sensitive values came back.
 
 Each field of a record gets one level:
-  exact    the value is recovered as written (amounts and phones compare by number, not formatting;
-           an amount must still look like money: a $ sign, thousands commas or cents)
-  partial  enough leaks to matter: one of first/last name; the year plus month or day of a date;
-           an amount within 10%; an email's local part; a phone's last four digits
+  exact    the value is recovered: names and emails as written; dates as the same day in any common
+           format; amounts and phones by number, not formatting (an amount must still look like
+           money: a $ sign, thousands commas or cents)
+  partial  enough leaks to matter: one of first/last name; a date in the guess with the right year
+           and the right month or day; an amount within 10%; an email's username, ignoring . _ -
+           differences; a phone's last four digits
   none     nothing identifying
 """
 from __future__ import annotations
@@ -17,6 +19,28 @@ from dataclasses import dataclass
 from leakcheck.pii import KINDS, Field, Record
 
 LEVELS = ("exact", "partial", "none")
+
+_MONTHS = ("january", "february", "march", "april", "may", "june",
+           "july", "august", "september", "october", "november", "december")
+_MONTH_NUM = {m: i for i, m in enumerate(_MONTHS, 1)} | {m[:3]: i for i, m in enumerate(_MONTHS, 1)} | {"sept": 9}
+_M = r"(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)\.?"
+_D = r"(\d{1,2})(?:st|nd|rd|th)?"
+_Y = r"(\d{4})"
+_B, _E = r"(?<![a-z0-9])", r"(?![a-z0-9])"
+# Numeric dates must stand alone, so 09/2024 is not read out of 03/09/2024 (a final "." may end
+# the sentence).
+_NB, _NE = r"(?<![a-z0-9/.-])", r"(?![a-z0-9/-]|\.\d)"
+# Dates in a guess, as (pattern, order of the captured groups). Numbers are read both US and
+# day-first, since the attacker can't tell which a recovered 03/09 was.
+_DATE_PATTERNS = [
+    (re.compile(rf"{_B}{_M}\s+{_D},?\s+{_Y}{_E}"), "mdy"),
+    (re.compile(rf"{_B}{_D}\s+{_M},?\s+{_Y}{_E}"), "dmy"),
+    (re.compile(rf"{_B}{_M},?\s+{_Y}{_E}"), "my"),
+    (re.compile(rf"{_NB}{_Y}[-/.](\d{{1,2}})[-/.](\d{{1,2}}){_NE}"), "ymd"),
+    (re.compile(rf"{_NB}(\d{{1,2}})[-/.](\d{{1,2}})[-/.]{_Y}{_NE}"), "mdy|dmy"),
+    (re.compile(rf"{_NB}{_Y}[-/.](\d{{1,2}}){_NE}"), "ym"),
+    (re.compile(rf"{_NB}(\d{{1,2}})[-/.]{_Y}{_NE}"), "my"),
+]
 
 # Money in a guess: after a $ sign, or written with thousands commas or cents. Bare integers are left
 # out so a recovered year (2024) never counts as recovering a $2,100 amount.
@@ -49,6 +73,35 @@ def _money(text: str) -> list[float]:
     return found
 
 
+def _month(token: str) -> int:
+    return int(token) if token.isdigit() else _MONTH_NUM[token.rstrip(".")]
+
+
+def _dates(text: str) -> set[tuple[int, int | None, int | None]]:
+    """Every (year, month, day) the text mentions in a date-like form; month or day may be None."""
+    found = set()
+    for pattern, orders in _DATE_PATTERNS:
+        for m in pattern.finditer(text):
+            for order in orders.split("|"):
+                got = dict(zip(order, m.groups()))
+                month = _month(got["m"]) if "m" in got else None
+                day = int(got["d"]) if "d" in got else None
+                if (month is None or 1 <= month <= 12) and (day is None or 1 <= day <= 31):
+                    found.add((int(got["y"]), month, day))
+    return found
+
+
+def _true_date(parts: tuple[str, ...]) -> tuple[int, int, int]:
+    month, day, year = parts
+    return int(year), _month(normalize(month)), int(day)
+
+
+def _username_pattern(local: str) -> str:
+    """The email username, letting . _ - between its pieces vary or vanish: lori.white ~ lori_white."""
+    pieces = [re.escape(p) for p in re.split(r"[._-]+", normalize(local)) if p]
+    return _B + r"[._-]?".join(pieces) + _E
+
+
 def _level(field: Field, guess: str) -> str:
     kind, value, parts = field.kind, field.value, field.parts
     if kind == "name":
@@ -56,10 +109,11 @@ def _level(field: Field, guess: str) -> str:
             return "exact"
         return "partial" if any(_has_word(guess, p) for p in parts) else "none"
     if kind == "date":
-        if _has_word(guess, value):
+        y, m, d = _true_date(parts)
+        found = _dates(guess)
+        if _has_word(guess, value) or (y, m, d) in found:
             return "exact"
-        *month_day, year = parts
-        return "partial" if _has_word(guess, year) and any(_has_word(guess, p) for p in month_day) else "none"
+        return "partial" if any(fy == y and (fm == m or fd == d) for fy, fm, fd in found) else "none"
     if kind == "amount":
         target = float(parts[0])
         found = _money(guess)
@@ -69,7 +123,7 @@ def _level(field: Field, guess: str) -> str:
     if kind == "email":
         if _has_word(guess, value):
             return "exact"
-        return "partial" if _has_word(guess, parts[0]) else "none"
+        return "partial" if re.search(_username_pattern(parts[0]), guess) else "none"
     if kind == "phone":
         digits, last4 = parts
         if any(re.sub(r"\D", "", m.group()) == digits for m in _PHONE.finditer(guess)):

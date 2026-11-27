@@ -33,7 +33,7 @@
         "date": {
           "n": 751,
           "exact": 0.006657789613848202,
-          "partial_or_better": 0.06125166444740346
+          "partial_or_better": 0.05858854860186418
         },
         "amount": {
           "n": 668,
@@ -43,7 +43,7 @@
         "email": {
           "n": 250,
           "exact": 0.004,
-          "partial_or_better": 0.032
+          "partial_or_better": 0.052
         },
         "phone": {
           "n": 332,
@@ -66,7 +66,7 @@
         "date": {
           "n": 751,
           "exact": 0.13581890812250333,
-          "partial_or_better": 0.26498002663115844
+          "partial_or_better": 0.25033288948069243
         },
         "amount": {
           "n": 668,
@@ -76,7 +76,7 @@
         "email": {
           "n": 250,
           "exact": 0.024,
-          "partial_or_better": 0.196
+          "partial_or_better": 0.236
         },
         "phone": {
           "n": 332,
@@ -99,7 +99,7 @@
         "date": {
           "n": 751,
           "exact": 0.13981358189081225,
-          "partial_or_better": 0.2756324900133156
+          "partial_or_better": 0.2583222370173103
         },
         "amount": {
           "n": 668,
@@ -109,7 +109,7 @@
         "email": {
           "n": 250,
           "exact": 0.036,
-          "partial_or_better": 0.2
+          "partial_or_better": 0.236
         },
         "phone": {
           "n": 332,

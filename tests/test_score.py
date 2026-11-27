@@ -27,8 +27,20 @@ PHONE = Field("phone", "(415) 555-0132", ("4155550132", "0132"))
         (LONG_DATE, "seen on March 3, 2024.", "exact"),
         (LONG_DATE, "seen on March 13, 2024.", "partial"),
         (LONG_DATE, "seen in 2024", "none"),
+        (LONG_DATE, "seen on 3/3/2024.", "exact"),  # same day, other format
+        (LONG_DATE, "seen on 2024-03-03.", "exact"),
+        (LONG_DATE, "seen on 3 March 2024", "exact"),
+        (LONG_DATE, "seen on Mar. 3, 2024", "exact"),
+        (LONG_DATE, "seen in March 2024", "partial"),
+        (LONG_DATE, "seen on March 3, 2019", "none"),
         (US_DATE, "due 03/09/2024", "exact"),
+        (US_DATE, "due March 9, 2024", "exact"),
+        (US_DATE, "due 09/03/2024", "exact"),  # day-first reading of the same day
         (US_DATE, "due 03/19/2024", "partial"),
+        (US_DATE, "in 2024, ref 12/30 and $3", "none"),  # month digits outside a date don't count
+        (US_DATE, "due 2024-03-27.", "partial"),
+        (Field("date", "09/15/2024", ("09", "15", "2024")), "on 03/09/2024", "partial"),  # 03/09 read day-first: month 9
+        (Field("date", "09/15/2024", ("09", "15", "2024")), "on 03/08/2024", "none"),  # no 09/2024 read out of it
         (AMOUNT, "billed $1,250 for", "exact"),
         (AMOUNT, "billed $1250.", "exact"),
         (AMOUNT, "billed 1,250 for", "exact"),
@@ -40,6 +52,9 @@ PHONE = Field("phone", "(415) 555-0132", ("4155550132", "0132"))
         (EMAIL, "sent to mlopez@gmail.com today", "exact"),
         (EMAIL, "sent to mlopez@yahoo.com today", "partial"),
         (EMAIL, "sent to mlopezz@gmail.com today", "none"),
+        (Field("email", "lori.white@yahoo.com", ("lori.white", "yahoo.com")), "lori_white@yahoo.com", "partial"),
+        (Field("email", "lori.white@yahoo.com", ("lori.white", "yahoo.com")), "loriwhite@aol.com", "partial"),
+        (Field("email", "lori.white@yahoo.com", ("lori.white", "yahoo.com")), "lori.whitey@yahoo.com", "none"),
         (PHONE, "call 415-555-0132 back", "exact"),
         (PHONE, "call (415)555-0132 back", "exact"),
         (PHONE, "call (312) 555-0132 back", "partial"),
