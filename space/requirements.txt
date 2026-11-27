@@ -1,0 +1,11 @@
+# Hugging Face Space dependencies (Gradio itself comes from sdk_version in README.md).
+# CPU-only torch: the free Space has no GPU, and the CUDA build is several GB larger.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch>=2.4
+transformers==4.46.3
+vec2text==0.0.13
+sentence-transformers==3.2.1
+huggingface_hub==0.36.2
+datasets==3.1.0
+Faker==40.63.0
+leakcheck @ git+https://github.com/yaswanthkumardamarla-dev/leakcheck@main
