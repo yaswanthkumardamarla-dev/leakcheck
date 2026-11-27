@@ -8,12 +8,12 @@ pipelines, on the assumption that a vector is "just numbers." It isn't. Embeddin
 the vector alone:
 
 ```
-original:  Lab results for Vicki Burgess were sent to vicki.burgess@gmail.com on May 30, 2025.
-recovered: Lab results for Vicki Burgess were sent to vicki.burgess@gmail.com on May 30, 2025.
+original:  Meeting with Jeremy Campbell on May 3, 2024 to review the $103,100 renewal.
+recovered: Meeting with Jeremy Campbell on May 3, 2024 to review the $103,100 renewal.
 ```
 
 The recovered line was rebuilt from the 768 numbers of its embedding alone. That's a best case:
-45 of 1000 test records came back with every value intact. But **97% of records gave up at least
+54 of 1000 test records came back with every value intact. But **96.5% of records gave up at least
 one value exactly**, almost always the person's name. [Results below](#results).
 
 leakcheck turns that attack into a measurement. It answers two questions:
@@ -21,54 +21,103 @@ leakcheck turns that attack into a measurement. It answers two questions:
 1. **What leaks?** It reports recovery per kind of sensitive field (names, dates, amounts, emails,
    phone numbers), not BLEU scores.
 2. **What stops it?** It tests cheap defenses (noise, quantization) and shows how much each one
-   costs in search quality. *(in progress)*
+   costs in search quality.
 
 All test data is synthetic, made with [Faker](https://faker.readthedocs.io/), so every sensitive
 value is known exactly and no real person's data is involved.
 
 ## Results
 
-1000 synthetic records embedded with `gtr-t5-base` and attacked with vec2text, 20 correction
-steps, on a Kaggle T4 GPU (6 minutes). Full numbers: [results/gpu-1000.json](results/gpu-1000.json).
+1000 synthetic records embedded with `gtr-t5-base` and attacked with vec2text (20 correction
+steps) on a Kaggle T4 GPU. Full numbers: [results/defenses-1000.json](results/defenses-1000.json).
+
+### What leaks
 
 | field | recovered exactly | at least partly |
 |---|---:|---:|
-| name | **97.0%** | 99.7% |
-| date | 13.6% | 25.0% |
-| amount | 12.4% | 35.5% |
-| email | 2.4% | 23.6% |
-| phone | 0.6% | 0.9% |
+| name | **96.3%** | 99.6% |
+| date | 11.6% | 21.2% |
+| amount | 21.0% | 36.2% |
+| email | 4.8% | 28.0% |
+| phone | 0.6% | 0.6% |
 
-**1. Names are not protected at all.** 88% come back exactly with *zero* correction steps: one
-pass of the inverter, a fraction of a second per record on a GPU.
+**1. Names are not protected at all.** In an earlier run, 88% came back exactly with *zero*
+correction steps: one pass of the inverter, a fraction of a second per record on a GPU.
 
-**2. How a value is written matters more than what it is.**
+**2. How a value is written matters more than what it is.** Words survive embedding; arbitrary
+digits mostly don't, likely because the tokenizer splits them into small pieces the inverter can't
+pin down.
 
 | | recovered exactly |
 |---|---:|
-| date written in words (March 3, 2024) | **35.5%** |
-| date as numbers (03/03/2024 or 2024-03-03) | 0.4% |
-| 3-digit amount ($427) | **35.9%** |
-| 6-digit amount ($431,556) | 3.4% |
+| date written in words (May 3, 2024) | **36.4%** |
+| date as numbers (05/03/2024 or 2024-05-03) | about 1% |
+| amount with 2 meaningful digits ($91, $130,000) | **40%** |
+| ... 3 ($447, $25,100) | 22% |
+| ... 4 ($1,878) | 17% |
+| ... 5 or more ($48,213, $480.37) | 0% |
 
-Words survive embedding; long runs of digits mostly don't, likely because the tokenizer splits them
-into small pieces the inverter can't pin down. Phone numbers, almost pure digits, almost never come
-back.
+Round figures leak almost as easily as short ones, cents almost never, and phone numbers (ten
+arbitrary digits) essentially never.
 
-**3. Near misses still leak.** A third of amounts come back within 10% (`$221` → `$223`), and a
-quarter of dates keep the right year plus the month or day. An attacker doesn't need the exact figure to
-learn that someone owes about $8,000 or was seen in June 2023.
+**3. Near misses still leak.** A third of amounts come back within 10% (`$1,878` → `$1,824`), and a
+fifth of dates keep the right year plus the month or day. An attacker doesn't need the exact figure
+to learn that someone owes about $8,000 or was seen in June 2023.
 
-**4. More effort barely helps the attacker past 20 steps.** 50 steps adds at most about one point for
-2.4× the time; 20 steps is the setting used from here on.
+**4. More effort barely helps the attacker past 20 steps.** In an earlier run, 50 steps added at
+most about one point over 20, for 2.4× the time ([results/gpu-1000.json](results/gpu-1000.json)).
 
-A typical record, like 82% of them (the name exact, nothing else):
+A typical record, like 78% of them (the name exact, nothing else):
 ```
-original:  Refund of $23,534 issued to Jamie Herman on 07/31/2022.
-recovered: Refund of $322,325 to Jamie Herman issued on July 7, 2010
+original:  Refund of $135 issued to Rebecca Wagner on June 18, 2023.
+recovered: Refund issued to Rebecca Wagner on June 21, 2023,        135.
 ```
 
-Reproduce the breakdowns: `python -m scripts.breakdown results/gpu-1000.json`.
+### What stops it
+
+Each defense changes the embeddings before they're stored. Search quality is measured on SciFact, a
+standard retrieval benchmark (5,183 documents, 300 queries), with defended documents and clean
+queries, as nDCG@10 relative to undefended embeddings (0.527).
+
+| defense | search quality kept | names exact | names at least partly | any value exact |
+|---|---:|---:|---:|---:|
+| none | 100% | 96% | 100% | 96.5% |
+| 8-bit quantization | 100% | 97% | 100% | 97.5% |
+| 4-bit quantization | 100% | 94% | 100% | 94.0% |
+| noise 0.1 | 100% | 87% | 99% | 87.3% |
+| noise 0.25 | 99% | 69% | 97% | 69.5% |
+| **noise 0.5** | **99%** | **33%** | 83% | 32.9% |
+| binary (1-bit) | 94% | 28% | 86% | 28.5% |
+| **noise 1** | **93%** | **4%** | 33% | 4.0% |
+| noise 2 | 68% | 0% | 6% | 0.1% |
+
+Noise *L* is Gaussian noise *L* times the size of the embedding's own values: noise 1 is as large as
+the signal.
+
+**1. Compression is not protection.** 8-bit and 4-bit quantization, which vector databases offer to
+save space, leave the attack exactly as effective.
+
+**2. Noise is a dial, and it's cheap at first.** Noise 0.5 costs 1% of search quality and wipes out
+every field but names (dates, amounts, emails, phones all at or near 0% exact). Noise 1 costs 7% and
+brings exact names down to 4%. Binary storage costs as much search quality as noise 1 but protects
+only about as well as noise 0.5.
+
+**3. But names hold on longest.** At noise 1, a third of records still give up a first or last name,
+against under 1% by chance (scoring guesses against shuffled records). The sentence around the
+name dissolves first:
+```
+original:   Refund of $135 issued to Rebecca Wagner on June 18, 2023.
+noise 0.25: Electronic refund of $25 to Rebecca Wagner on          On June 30, 2018,
+noise 0.5:  On Rebecca Wagner, since June 2018, only $25
+noise 1:    money on specific taxes and refunds on the re-branding of "Bagg Choir" by Only Rebecca.
+noise 2:    money for the rebranding of the "Baggy Creek" by Justin Elliott About specific money
+```
+
+No setting tested gives both full search quality and no leakage. These numbers are against the
+standard attacker; one that trains its inverter on noisy embeddings would likely recover more (see
+[Limits](#limits)).
+
+Reproduce the breakdowns: `python -m scripts.breakdown results/defenses-1000.json`.
 
 ## How it works
 
@@ -109,6 +158,9 @@ correction steps); larger runs go on a GPU.
 - **An off-the-shelf attacker.** The inverter was trained on Wikipedia passages, not on records
   like these. An attacker who fine-tunes on data resembling yours would recover more, so treat
   these rates as a floor.
+- **A defense the attacker doesn't know about.** The inverter was never shown noisy or quantized
+  embeddings. An attacker who knows a defense is in place could train against it, so the defense
+  results are an upper bound on how well they protect.
 - **Short, regular text.** Records are single sentences of at most 32 tokens from twelve templates.
   Real notes are longer and messier, which can cut either way.
 
@@ -116,6 +168,6 @@ correction steps); larger runs go on a GPU.
 
 - [x] Synthetic PII generator and per-field scorer
 - [x] Full GPU run (Kaggle) with first results
-- [ ] Defenses: Gaussian noise, quantization, with retrieval-quality cost
+- [x] Defenses: Gaussian noise, quantization, with retrieval-quality cost
 - [ ] `leakcheck run` CLI and HTML report
 - [ ] Interactive demo

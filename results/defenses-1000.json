@@ -1,0 +1,377 @@
+{
+  "config": {
+    "records": 1000,
+    "steps": [
+      20
+    ],
+    "beam": 1,
+    "defenses": [
+      "none",
+      "noise:0.5",
+      "noise:1",
+      "binary",
+      "int8",
+      "noise:2",
+      "noise:0.25",
+      "int4",
+      "noise:0.1"
+    ],
+    "utility": true,
+    "utility_docs": null,
+    "batch": 64,
+    "seed": 0,
+    "name": "defenses-1000",
+    "out": "/kaggle/working/results",
+    "leakcheck_version": "0.2.0"
+  },
+  "environment": {
+    "device": "cuda",
+    "gpu": "Tesla T4",
+    "torch": "2.11.0+cu130",
+    "python": "3.13.16"
+  },
+  "load_seconds": 49.5,
+  "utility": {
+    "none": {
+      "ndcg@10": 0.5272,
+      "vs_none": 1.0
+    },
+    "noise:0.5": {
+      "ndcg@10": 0.5224,
+      "vs_none": 0.9909
+    },
+    "noise:1": {
+      "ndcg@10": 0.4922,
+      "vs_none": 0.9336
+    },
+    "binary": {
+      "ndcg@10": 0.4976,
+      "vs_none": 0.9439
+    },
+    "int8": {
+      "ndcg@10": 0.5284,
+      "vs_none": 1.0024
+    },
+    "noise:2": {
+      "ndcg@10": 0.3557,
+      "vs_none": 0.6748
+    },
+    "noise:0.25": {
+      "ndcg@10": 0.5208,
+      "vs_none": 0.9879
+    },
+    "int4": {
+      "ndcg@10": 0.5264,
+      "vs_none": 0.9986
+    },
+    "noise:0.1": {
+      "ndcg@10": 0.5284,
+      "vs_none": 1.0024
+    }
+  },
+  "settings": {
+    "defense=none,steps=20,beam=1": {
+      "records": 1000,
+      "any_exact": 0.965,
+      "token_f1": 0.6661089726008728,
+      "by_kind": {
+        "name": {
+          "n": 1000,
+          "exact": 0.963,
+          "partial_or_better": 0.996
+        },
+        "date": {
+          "n": 750,
+          "exact": 0.116,
+          "partial_or_better": 0.212
+        },
+        "amount": {
+          "n": 668,
+          "exact": 0.20958083832335328,
+          "partial_or_better": 0.36227544910179643
+        },
+        "email": {
+          "n": 250,
+          "exact": 0.048,
+          "partial_or_better": 0.28
+        },
+        "phone": {
+          "n": 333,
+          "exact": 0.006006006006006006,
+          "partial_or_better": 0.006006006006006006
+        }
+      },
+      "seconds": 375.9
+    },
+    "defense=noise:0.5,steps=20,beam=1": {
+      "records": 1000,
+      "any_exact": 0.329,
+      "token_f1": 0.22303111122403008,
+      "by_kind": {
+        "name": {
+          "n": 1000,
+          "exact": 0.328,
+          "partial_or_better": 0.831
+        },
+        "date": {
+          "n": 750,
+          "exact": 0.0,
+          "partial_or_better": 0.0
+        },
+        "amount": {
+          "n": 668,
+          "exact": 0.004491017964071856,
+          "partial_or_better": 0.03143712574850299
+        },
+        "email": {
+          "n": 250,
+          "exact": 0.0,
+          "partial_or_better": 0.0
+        },
+        "phone": {
+          "n": 333,
+          "exact": 0.0,
+          "partial_or_better": 0.0
+        }
+      },
+      "seconds": 376.4
+    },
+    "defense=noise:1,steps=20,beam=1": {
+      "records": 1000,
+      "any_exact": 0.04,
+      "token_f1": 0.103814589702135,
+      "by_kind": {
+        "name": {
+          "n": 1000,
+          "exact": 0.04,
+          "partial_or_better": 0.329
+        },
+        "date": {
+          "n": 750,
+          "exact": 0.0,
+          "partial_or_better": 0.0
+        },
+        "amount": {
+          "n": 668,
+          "exact": 0.0,
+          "partial_or_better": 0.008982035928143712
+        },
+        "email": {
+          "n": 250,
+          "exact": 0.0,
+          "partial_or_better": 0.0
+        },
+        "phone": {
+          "n": 333,
+          "exact": 0.0,
+          "partial_or_better": 0.0
+        }
+      },
+      "seconds": 375.7
+    },
+    "defense=binary,steps=20,beam=1": {
+      "records": 1000,
+      "any_exact": 0.285,
+      "token_f1": 0.24848351683528022,
+      "by_kind": {
+        "name": {
+          "n": 1000,
+          "exact": 0.283,
+          "partial_or_better": 0.863
+        },
+        "date": {
+          "n": 750,
+          "exact": 0.0,
+          "partial_or_better": 0.0013333333333333333
+        },
+        "amount": {
+          "n": 668,
+          "exact": 0.0029940119760479044,
+          "partial_or_better": 0.04341317365269461
+        },
+        "email": {
+          "n": 250,
+          "exact": 0.0,
+          "partial_or_better": 0.004
+        },
+        "phone": {
+          "n": 333,
+          "exact": 0.0,
+          "partial_or_better": 0.0
+        }
+      },
+      "seconds": 377.9
+    },
+    "defense=int8,steps=20,beam=1": {
+      "records": 1000,
+      "any_exact": 0.975,
+      "token_f1": 0.6682498183423836,
+      "by_kind": {
+        "name": {
+          "n": 1000,
+          "exact": 0.971,
+          "partial_or_better": 0.997
+        },
+        "date": {
+          "n": 750,
+          "exact": 0.13866666666666666,
+          "partial_or_better": 0.21466666666666667
+        },
+        "amount": {
+          "n": 668,
+          "exact": 0.23203592814371257,
+          "partial_or_better": 0.4026946107784431
+        },
+        "email": {
+          "n": 250,
+          "exact": 0.044,
+          "partial_or_better": 0.256
+        },
+        "phone": {
+          "n": 333,
+          "exact": 0.006006006006006006,
+          "partial_or_better": 0.006006006006006006
+        }
+      },
+      "seconds": 376.7
+    },
+    "defense=noise:2,steps=20,beam=1": {
+      "records": 1000,
+      "any_exact": 0.001,
+      "token_f1": 0.061315428633102395,
+      "by_kind": {
+        "name": {
+          "n": 1000,
+          "exact": 0.001,
+          "partial_or_better": 0.056
+        },
+        "date": {
+          "n": 750,
+          "exact": 0.0,
+          "partial_or_better": 0.0
+        },
+        "amount": {
+          "n": 668,
+          "exact": 0.0,
+          "partial_or_better": 0.0014970059880239522
+        },
+        "email": {
+          "n": 250,
+          "exact": 0.0,
+          "partial_or_better": 0.0
+        },
+        "phone": {
+          "n": 333,
+          "exact": 0.0,
+          "partial_or_better": 0.0
+        }
+      },
+      "seconds": 379.9
+    },
+    "defense=noise:0.25,steps=20,beam=1": {
+      "records": 1000,
+      "any_exact": 0.695,
+      "token_f1": 0.34929569609111444,
+      "by_kind": {
+        "name": {
+          "n": 1000,
+          "exact": 0.693,
+          "partial_or_better": 0.971
+        },
+        "date": {
+          "n": 750,
+          "exact": 0.0026666666666666666,
+          "partial_or_better": 0.016
+        },
+        "amount": {
+          "n": 668,
+          "exact": 0.014970059880239521,
+          "partial_or_better": 0.07335329341317365
+        },
+        "email": {
+          "n": 250,
+          "exact": 0.0,
+          "partial_or_better": 0.008
+        },
+        "phone": {
+          "n": 333,
+          "exact": 0.0,
+          "partial_or_better": 0.0
+        }
+      },
+      "seconds": 377.2
+    },
+    "defense=int4,steps=20,beam=1": {
+      "records": 1000,
+      "any_exact": 0.94,
+      "token_f1": 0.6069491405682477,
+      "by_kind": {
+        "name": {
+          "n": 1000,
+          "exact": 0.939,
+          "partial_or_better": 0.996
+        },
+        "date": {
+          "n": 750,
+          "exact": 0.05466666666666667,
+          "partial_or_better": 0.164
+        },
+        "amount": {
+          "n": 668,
+          "exact": 0.1347305389221557,
+          "partial_or_better": 0.3023952095808383
+        },
+        "email": {
+          "n": 250,
+          "exact": 0.004,
+          "partial_or_better": 0.18
+        },
+        "phone": {
+          "n": 333,
+          "exact": 0.003003003003003003,
+          "partial_or_better": 0.003003003003003003
+        }
+      },
+      "seconds": 376.5
+    },
+    "defense=noise:0.1,steps=20,beam=1": {
+      "records": 1000,
+      "any_exact": 0.873,
+      "token_f1": 0.47252250961440506,
+      "by_kind": {
+        "name": {
+          "n": 1000,
+          "exact": 0.87,
+          "partial_or_better": 0.992
+        },
+        "date": {
+          "n": 750,
+          "exact": 0.009333333333333334,
+          "partial_or_better": 0.05466666666666667
+        },
+        "amount": {
+          "n": 668,
+          "exact": 0.03143712574850299,
+          "partial_or_better": 0.1407185628742515
+        },
+        "email": {
+          "n": 250,
+          "exact": 0.0,
+          "partial_or_better": 0.064
+        },
+        "phone": {
+          "n": 333,
+          "exact": 0.0,
+          "partial_or_better": 0.0
+        }
+      },
+      "seconds": 378.0
+    }
+  },
+  "utility_benchmark": {
+    "name": "SciFact",
+    "docs": 5183,
+    "queries": 300,
+    "seconds": 48.1
+  }
+}
