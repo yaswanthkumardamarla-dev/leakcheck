@@ -1,0 +1,123 @@
+{
+  "config": {
+    "records": 1000,
+    "steps": [
+      0,
+      20,
+      50
+    ],
+    "beam": 1,
+    "batch": 64,
+    "seed": 0,
+    "name": "gpu-1000",
+    "out": "/kaggle/working/results"
+  },
+  "environment": {
+    "device": "cuda",
+    "gpu": "Tesla T4",
+    "torch": "2.11.0+cu130",
+    "python": "3.13.16"
+  },
+  "load_seconds": 14.4,
+  "settings": {
+    "steps=0,beam=1": {
+      "records": 1000,
+      "any_exact": 0.883,
+      "token_f1": 0.5160262607945569,
+      "by_kind": {
+        "name": {
+          "n": 1000,
+          "exact": 0.882,
+          "partial_or_better": 0.991
+        },
+        "date": {
+          "n": 751,
+          "exact": 0.006657789613848202,
+          "partial_or_better": 0.06125166444740346
+        },
+        "amount": {
+          "n": 668,
+          "exact": 0.008982035928143712,
+          "partial_or_better": 0.09730538922155689
+        },
+        "email": {
+          "n": 250,
+          "exact": 0.004,
+          "partial_or_better": 0.032
+        },
+        "phone": {
+          "n": 332,
+          "exact": 0.0,
+          "partial_or_better": 0.0
+        }
+      },
+      "seconds": 29.1
+    },
+    "steps=20,beam=1": {
+      "records": 1000,
+      "any_exact": 0.972,
+      "token_f1": 0.6637433364628347,
+      "by_kind": {
+        "name": {
+          "n": 1000,
+          "exact": 0.97,
+          "partial_or_better": 0.997
+        },
+        "date": {
+          "n": 751,
+          "exact": 0.13581890812250333,
+          "partial_or_better": 0.26498002663115844
+        },
+        "amount": {
+          "n": 668,
+          "exact": 0.12425149700598802,
+          "partial_or_better": 0.35479041916167664
+        },
+        "email": {
+          "n": 250,
+          "exact": 0.024,
+          "partial_or_better": 0.196
+        },
+        "phone": {
+          "n": 332,
+          "exact": 0.006024096385542169,
+          "partial_or_better": 0.009036144578313253
+        }
+      },
+      "seconds": 374.9
+    },
+    "steps=50,beam=1": {
+      "records": 1000,
+      "any_exact": 0.978,
+      "token_f1": 0.6718134366075835,
+      "by_kind": {
+        "name": {
+          "n": 1000,
+          "exact": 0.976,
+          "partial_or_better": 0.998
+        },
+        "date": {
+          "n": 751,
+          "exact": 0.13981358189081225,
+          "partial_or_better": 0.2756324900133156
+        },
+        "amount": {
+          "n": 668,
+          "exact": 0.12425149700598802,
+          "partial_or_better": 0.3652694610778443
+        },
+        "email": {
+          "n": 250,
+          "exact": 0.036,
+          "partial_or_better": 0.2
+        },
+        "phone": {
+          "n": 332,
+          "exact": 0.009036144578313253,
+          "partial_or_better": 0.012048192771084338
+        }
+      },
+      "seconds": 913.1
+    }
+  }
+}

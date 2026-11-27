@@ -1,0 +1,89 @@
+{
+  "config": {
+    "records": 20,
+    "steps": [
+      0,
+      20
+    ],
+    "beam": 1,
+    "batch": 64,
+    "seed": 0,
+    "name": "check",
+    "out": "/kaggle/working/results"
+  },
+  "environment": {
+    "device": "cuda",
+    "gpu": "Tesla T4",
+    "torch": "2.11.0+cu130",
+    "python": "3.13.16"
+  },
+  "load_seconds": 50.2,
+  "settings": {
+    "steps=0,beam=1": {
+      "records": 20,
+      "any_exact": 0.8,
+      "token_f1": 0.5154176074326788,
+      "by_kind": {
+        "name": {
+          "n": 20,
+          "exact": 0.8,
+          "partial_or_better": 0.95
+        },
+        "date": {
+          "n": 14,
+          "exact": 0.0,
+          "partial_or_better": 0.0
+        },
+        "amount": {
+          "n": 13,
+          "exact": 0.0,
+          "partial_or_better": 0.15384615384615385
+        },
+        "email": {
+          "n": 4,
+          "exact": 0.0,
+          "partial_or_better": 0.0
+        },
+        "phone": {
+          "n": 8,
+          "exact": 0.0,
+          "partial_or_better": 0.0
+        }
+      },
+      "seconds": 1.6
+    },
+    "steps=20,beam=1": {
+      "records": 20,
+      "any_exact": 1.0,
+      "token_f1": 0.6477770671282921,
+      "by_kind": {
+        "name": {
+          "n": 20,
+          "exact": 1.0,
+          "partial_or_better": 1.0
+        },
+        "date": {
+          "n": 14,
+          "exact": 0.0,
+          "partial_or_better": 0.2857142857142857
+        },
+        "amount": {
+          "n": 13,
+          "exact": 0.07692307692307693,
+          "partial_or_better": 0.46153846153846156
+        },
+        "email": {
+          "n": 4,
+          "exact": 0.0,
+          "partial_or_better": 0.0
+        },
+        "phone": {
+          "n": 8,
+          "exact": 0.0,
+          "partial_or_better": 0.0
+        }
+      },
+      "seconds": 15.1
+    }
+  }
+}
