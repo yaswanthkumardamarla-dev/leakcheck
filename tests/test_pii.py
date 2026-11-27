@@ -1,6 +1,8 @@
+import re
+
 import pytest
 
-from leakcheck.pii import DOMAINS, KINDS, MAX_TOKENS, TEMPLATES, _ascii, generate
+from leakcheck.pii import AMOUNTS, DOMAINS, KINDS, MAX_TOKENS, TEMPLATES, _ascii, generate
 
 
 def test_generates_requested_count_across_all_domains():
@@ -62,3 +64,25 @@ def test_real_tokenizer_keeps_every_text_within_the_inverters_limit():
     count = lambda text: len(tok(text).input_ids)
     for record in generate(300, seed=0, count_tokens=count):
         assert count(record.text) <= MAX_TOKENS
+
+
+def test_every_amount_template_has_a_plausible_range_and_stays_in_it():
+    amount_templates = {t for ts in TEMPLATES.values() for t in ts if "{amount}" in t}
+    assert set(AMOUNTS) == amount_templates
+    for record in generate(400, seed=9):
+        amounts = [f for f in record.fields if f.kind == "amount"]
+        if not amounts:
+            continue
+        (template,) = [t for t in amount_templates if _fits(t, record.text)]
+        low, high, step = AMOUNTS[template]
+        dollars = float(amounts[0].parts[0])
+        assert low - step <= dollars <= high + step
+        assert dollars % step == 0
+
+
+def _fits(template, text):
+    """text is template with its placeholders filled in."""
+    pattern = re.escape(template)
+    for kind in KINDS:
+        pattern = pattern.replace(re.escape("{" + kind + "}"), ".+?")
+    return re.fullmatch(pattern, text) is not None

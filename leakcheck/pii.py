@@ -4,6 +4,7 @@ Every value is generated, so scoring a guess is exact and no real person's data 
 """
 from __future__ import annotations
 
+import math
 import random
 import re
 from dataclasses import dataclass
@@ -40,6 +41,21 @@ TEMPLATES: dict[str, list[str]] = {
     ],
 }
 
+# What each template's amount plausibly is: (lowest, highest, round to). Drawn log-uniformly, so
+# small and large values within a range are equally common.
+AMOUNTS: dict[str, tuple[int, int, int]] = {
+    TEMPLATES["clinical"][0]: (400, 4_000, 1),  # an MRI bill
+    TEMPLATES["invoice"][0]: (150, 25_000, 1),
+    TEMPLATES["invoice"][1]: (40, 3_000, 1),  # an overdue balance
+    TEMPLATES["invoice"][2]: (15, 1_500, 1),  # a refund
+    TEMPLATES["crm"][0]: (5_000, 250_000, 100),  # a contract renewal
+    TEMPLATES["crm"][2]: (99, 2_400, 1),  # an annual plan
+    TEMPLATES["hr"][0]: (45_000, 240_000, 1_000),  # a salary
+    TEMPLATES["hr"][2]: (1_200, 9_000, 1),  # a paycheck
+}
+# Cents are written on some amounts that aren't rounded, up to this size.
+CENTS_UP_TO = 5_000
+
 DOMAINS = tuple(TEMPLATES)
 _PLACEHOLDER = re.compile(r"\{(\w+)\}")
 
@@ -61,8 +77,8 @@ class Record:
 class _Values:
     """Draws one value of each kind, all tied to a single fake person so the email matches the name."""
 
-    def __init__(self, fake: Faker, rng: random.Random):
-        self.fake, self.rng = fake, rng
+    def __init__(self, fake: Faker, rng: random.Random, amount_range: tuple[int, int, int] | None = None):
+        self.fake, self.rng, self.amount_range = fake, rng, amount_range
         self.first, self.last = fake.first_name(), fake.last_name()
 
     def name(self) -> Field:
@@ -80,9 +96,9 @@ class _Values:
         return Field("date", value, parts)
 
     def amount(self) -> Field:
-        magnitude = self.rng.choice((100, 1_000, 10_000, 100_000))
-        dollars = self.rng.randrange(magnitude, magnitude * 10)
-        if magnitude <= 1_000 and self.rng.random() < 0.3:
+        low, high, step = self.amount_range or (100, 1_000_000, 1)
+        dollars = round(math.exp(self.rng.uniform(math.log(low), math.log(high))) / step) * step
+        if step == 1 and dollars <= CENTS_UP_TO and self.rng.random() < 0.3:
             value = f"${dollars:,}.{self.rng.randrange(100):02d}"
         else:
             value = f"${dollars:,}"
@@ -129,7 +145,7 @@ def generate(
             if len(records) == n:
                 break
             for _ in range(20):
-                record = _fill(domain, template, _Values(fake, rng))
+                record = _fill(domain, template, _Values(fake, rng, AMOUNTS.get(template)))
                 if count_tokens is None or count_tokens(record.text) <= max_tokens:
                     records.append(record)
                     break
