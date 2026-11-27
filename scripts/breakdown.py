@@ -1,6 +1,6 @@
 """Break a finished run down by value format, as markdown tables.
 
-    python -m scripts.breakdown results/gpu-1000.json --setting steps=20,beam=1
+    python -m scripts.breakdown results/gpu-1000.json [--setting defense=none,steps=20,beam=1]
 
 Splits dates by how they're written, amounts by digit count, and the rest by record type, to show
 which formats leak.
@@ -26,10 +26,13 @@ def group_of(kind: str, value: str, parts: list[str], domain: str) -> str:
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("summary", type=Path)
-    p.add_argument("--setting", default="steps=20,beam=1")
+    p.add_argument("--setting", help="default: the undefended 20-step setting")
     args = p.parse_args()
 
     raw = args.summary.parent / "raw" / args.summary.stem / "guesses.jsonl"
+    if args.setting is None:
+        settings = json.loads(args.summary.read_text(encoding="utf-8"))["settings"]
+        args.setting = next(k for k in ("defense=none,steps=20,beam=1", "steps=20,beam=1") if k in settings)
     groups = defaultdict(lambda: defaultdict(list))
     for line in raw.read_text(encoding="utf-8").splitlines():
         row = json.loads(line)
