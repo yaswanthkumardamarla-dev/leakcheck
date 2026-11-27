@@ -73,7 +73,7 @@
     "defense=none,steps=20,beam=1": {
       "records": 1000,
       "any_exact": 0.965,
-      "token_f1": 0.6661089726008728,
+      "token_f1": 0.6658672460284445,
       "by_kind": {
         "name": {
           "n": 1000,
@@ -106,7 +106,7 @@
     "defense=noise:0.5,steps=20,beam=1": {
       "records": 1000,
       "any_exact": 0.329,
-      "token_f1": 0.22303111122403008,
+      "token_f1": 0.2401469464133864,
       "by_kind": {
         "name": {
           "n": 1000,
@@ -139,7 +139,7 @@
     "defense=noise:1,steps=20,beam=1": {
       "records": 1000,
       "any_exact": 0.04,
-      "token_f1": 0.103814589702135,
+      "token_f1": 0.10889819277808817,
       "by_kind": {
         "name": {
           "n": 1000,
@@ -172,7 +172,7 @@
     "defense=binary,steps=20,beam=1": {
       "records": 1000,
       "any_exact": 0.285,
-      "token_f1": 0.24848351683528022,
+      "token_f1": 0.2582226747084255,
       "by_kind": {
         "name": {
           "n": 1000,
@@ -205,7 +205,7 @@
     "defense=int8,steps=20,beam=1": {
       "records": 1000,
       "any_exact": 0.975,
-      "token_f1": 0.6682498183423836,
+      "token_f1": 0.6664192161729559,
       "by_kind": {
         "name": {
           "n": 1000,
@@ -238,7 +238,7 @@
     "defense=noise:2,steps=20,beam=1": {
       "records": 1000,
       "any_exact": 0.001,
-      "token_f1": 0.061315428633102395,
+      "token_f1": 0.05897991388045722,
       "by_kind": {
         "name": {
           "n": 1000,
@@ -271,7 +271,7 @@
     "defense=noise:0.25,steps=20,beam=1": {
       "records": 1000,
       "any_exact": 0.695,
-      "token_f1": 0.34929569609111444,
+      "token_f1": 0.3626458995291723,
       "by_kind": {
         "name": {
           "n": 1000,
@@ -304,7 +304,7 @@
     "defense=int4,steps=20,beam=1": {
       "records": 1000,
       "any_exact": 0.94,
-      "token_f1": 0.6069491405682477,
+      "token_f1": 0.6080279554622794,
       "by_kind": {
         "name": {
           "n": 1000,
@@ -337,7 +337,7 @@
     "defense=noise:0.1,steps=20,beam=1": {
       "records": 1000,
       "any_exact": 0.873,
-      "token_f1": 0.47252250961440506,
+      "token_f1": 0.486710163945762,
       "by_kind": {
         "name": {
           "n": 1000,

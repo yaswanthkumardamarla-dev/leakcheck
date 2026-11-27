@@ -22,7 +22,7 @@
     "steps=0,beam=1": {
       "records": 20,
       "any_exact": 0.8,
-      "token_f1": 0.5154176074326788,
+      "token_f1": 0.483912020921053,
       "by_kind": {
         "name": {
           "n": 20,
@@ -55,7 +55,7 @@
     "steps=20,beam=1": {
       "records": 20,
       "any_exact": 1.0,
-      "token_f1": 0.6477770671282921,
+      "token_f1": 0.6407431576084328,
       "by_kind": {
         "name": {
           "n": 20,

@@ -23,7 +23,7 @@
     "steps=0,beam=1": {
       "records": 1000,
       "any_exact": 0.883,
-      "token_f1": 0.5160262607945569,
+      "token_f1": 0.4977334744474001,
       "by_kind": {
         "name": {
           "n": 1000,
@@ -56,7 +56,7 @@
     "steps=20,beam=1": {
       "records": 1000,
       "any_exact": 0.972,
-      "token_f1": 0.6637433364628347,
+      "token_f1": 0.6541642381856678,
       "by_kind": {
         "name": {
           "n": 1000,
@@ -89,7 +89,7 @@
     "steps=50,beam=1": {
       "records": 1000,
       "any_exact": 0.978,
-      "token_f1": 0.6718134366075835,
+      "token_f1": 0.6608257017479541,
       "by_kind": {
         "name": {
           "n": 1000,

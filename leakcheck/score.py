@@ -138,8 +138,9 @@ def score_record(record: Record, guess: str) -> list[FieldResult]:
 
 
 def token_f1(reference: str, guess: str) -> float:
-    """Overlap of words between the original and the guess, as in the vec2text paper."""
-    ref, hyp = Counter(normalize(reference).split()), Counter(normalize(guess).split())
+    """Overlap of words between the original and the guess, as in the vec2text paper. Punctuation is
+    ignored, so "2024." and "2024" match."""
+    ref, hyp = Counter(re.findall(r"\w+", normalize(reference))), Counter(re.findall(r"\w+", normalize(guess)))
     common = sum((ref & hyp).values())
     if common == 0:
         return 0.0

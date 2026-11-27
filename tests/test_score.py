@@ -75,6 +75,7 @@ def test_token_f1():
     assert token_f1("a b c", "x y z") == 0.0
     assert token_f1("A b", "a B") == 1.0
     assert token_f1("a b c d", "a b") == pytest.approx(2 / 3)
+    assert token_f1("seen on March 3, 2024.", "seen on March 3, 2024") == 1.0
 
 
 def test_summarize():
