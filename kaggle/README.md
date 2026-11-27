@@ -27,7 +27,10 @@ shutil.copytree(os.path.dirname(os.path.dirname(attack)), "/kaggle/working/code"
 os.chdir("/kaggle/working/code")
 !pip install -q -r requirements.txt
 !nvidia-smi --query-gpu=name,memory.total --format=csv
+!python -c "import sys, transformers, vec2text; print('READY: python', sys.version.split()[0], '| transformers', transformers.__version__)"
 ```
+The last line must print `READY: ...`. If it prints an error instead, the install failed: copy the
+first `ERROR` line pip printed above it.
 
 **Cell 2: quick check** (about 2 minutes, mostly downloading models)
 ```python
