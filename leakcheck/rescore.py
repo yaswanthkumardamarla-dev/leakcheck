@@ -1,12 +1,12 @@
 """Re-score a finished run with the current scorer, without inverting anything again.
 
-    python -m scripts.rescore results/gpu-1000.json
+    leakcheck rescore results/gpu-1000.json
 
 Reads results/raw/<name>/guesses.jsonl next to the summary, recomputes every field's level and each
 setting's summary, and rewrites both files. Timings and config are kept.
 """
+import argparse
 import json
-import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -38,8 +38,10 @@ def rescore(summary_path: Path) -> dict:
     return summary
 
 
-if __name__ == "__main__":
-    for path in sys.argv[1:]:
+def main(argv: list[str] | None = None):
+    p = argparse.ArgumentParser(prog="leakcheck rescore", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("summaries", nargs="+", type=Path, help="run summaries, e.g. results/gpu-1000.json")
+    for path in p.parse_args(argv).summaries:
         before = json.loads(Path(path).read_text(encoding="utf-8"))["settings"]
         after = rescore(Path(path))["settings"]
         print(path)
@@ -49,3 +51,7 @@ if __name__ == "__main__":
                 if old and (old["exact"], old["partial_or_better"]) != (new["exact"], new["partial_or_better"]):
                     print(f"  {key} {kind}: exact {old['exact']:.1%} -> {new['exact']:.1%}, "
                           f"partial+ {old['partial_or_better']:.1%} -> {new['partial_or_better']:.1%}")
+
+
+if __name__ == "__main__":
+    main()

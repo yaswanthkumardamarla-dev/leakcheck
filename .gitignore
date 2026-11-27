@@ -5,3 +5,4 @@ results/raw/
 .env
 tmp_trainer/
 dist/
+*.egg-info/

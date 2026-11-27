@@ -117,7 +117,7 @@ No setting tested gives both full search quality and no leakage. These numbers a
 standard attacker; one that trains its inverter on noisy embeddings would likely recover more (see
 [Limits](#limits)).
 
-Reproduce the breakdowns: `python -m scripts.breakdown results/defenses-1000.json`.
+Reproduce the breakdowns: `leakcheck breakdown results/defenses-1000.json`.
 
 ## How it works
 
@@ -130,6 +130,10 @@ synthetic PII records  ->  embed (gtr-t5-base)  ->  invert (vec2text)  ->  score
   the 32 tokens the pretrained inverter was trained on.
 - **`leakcheck/attack.py`** embeds them and runs the vec2text attack with the authors' pretrained
   models.
+- **`leakcheck/defenses.py`** transforms embeddings before storage (noise, quantization, binary), and
+  **`leakcheck/utility.py`** measures what each costs in search quality.
+- **`leakcheck/report.py`** turns a run into the HTML report; **`leakcheck/cli.py`** is the `leakcheck`
+  command.
 - **`leakcheck/score.py`** grades each field as:
 
   | level | meaning |
@@ -138,17 +142,39 @@ synthetic PII records  ->  embed (gtr-t5-base)  ->  invert (vec2text)  ->  score
   | partial | enough to matter: first or last name; year plus month or day; amount within 10%; email username; phone's last 4 digits |
   | none | nothing identifying |
 
-## Quick start
+## Usage
 
 ```bash
 python -m venv .venv && .venv/Scripts/activate   # Windows; use .venv/bin/activate elsewhere
-pip install -r requirements.txt -r requirements-dev.txt
-python -m scripts.smoke 6     # generate 6 records, invert them, print guesses and scores
-pytest
+pip install -r requirements.txt -e ".[dev]"      # the exact versions the results used, plus the leakcheck command
 ```
 
-The first run downloads about 2 GB of models. It runs on CPU (about 10 s for 6 records at 5
-correction steps); larger runs go on a GPU.
+**Try the attack on your own sentences** (runs on CPU):
+```
+$ leakcheck invert "Called Dana Reyes at 415-555-0199 about the $1,250 refund."
+original:  Called Dana Reyes at 415-555-0199 about the $1,250 refund.
+recovered: Called Dana Reyes at 153-5619 about the $1,250-1 refund,
+word overlap 75%
+```
+Add `--defense noise:0.5` (or `int8`, `binary`, ...) to see what a defense leaves behind, or
+`--file notes.txt` for one sentence per line. Sentences should fit in 32 tokens.
+
+**Run the full measurement** (a GPU helps: 1000 records take about 7 minutes per defense on a T4):
+```bash
+leakcheck run --records 1000 --defenses none,noise:0.5,noise:1,int8,binary --utility --name my-run
+leakcheck report results/my-run.json      # writes results/my-run.html
+```
+
+**Read a finished run:**
+- `leakcheck report results/defenses-1000.json` builds a self-contained HTML report: charts, the
+  defense trade-off, and highlighted before/after examples. The reports for both published runs are
+  in [results/](results/).
+- `leakcheck breakdown results/defenses-1000.json` prints recovery by value format.
+- `leakcheck rescore results/defenses-1000.json` re-grades saved guesses after a scorer change,
+  without rerunning the attack.
+
+The first run downloads about 2 GB of models. [kaggle/README.md](kaggle/README.md) shows how to run on
+a free Kaggle GPU. `pytest` runs the tests.
 
 ## Limits
 
@@ -169,5 +195,5 @@ correction steps); larger runs go on a GPU.
 - [x] Synthetic PII generator and per-field scorer
 - [x] Full GPU run (Kaggle) with first results
 - [x] Defenses: Gaussian noise, quantization, with retrieval-quality cost
-- [ ] `leakcheck run` CLI and HTML report
+- [x] `leakcheck` command and HTML report
 - [ ] Interactive demo

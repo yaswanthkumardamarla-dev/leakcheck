@@ -1,6 +1,6 @@
 """Run the attack on synthetic PII records, with and without defenses, and save every guess.
 
-    python -m scripts.run_eval --records 1000 --steps 20 --defenses none,noise:0.5,int8,binary --name defenses
+    leakcheck run --records 1000 --steps 20 --defenses none,noise:0.5,int8,binary --name defenses
 
 Writes, under --out (default results/):
   raw/<name>/guesses.jsonl   one line per record and setting: text, fields, guess (rescorable later)
@@ -24,8 +24,8 @@ from leakcheck.pii import generate
 from leakcheck.score import score_record, summarize
 
 
-def main():
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+def main(argv: list[str] | None = None):
+    p = argparse.ArgumentParser(prog="leakcheck run", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--records", type=int, default=500)
     p.add_argument("--steps", default="20", help="comma-separated correction step counts")
     p.add_argument("--beam", type=int, default=1, help="sequence beam width (paper's best: 8; slower)")
@@ -36,7 +36,7 @@ def main():
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--name", default=time.strftime("run-%Y%m%d-%H%M%S"))
     p.add_argument("--out", type=Path, default=Path("results"))
-    args = p.parse_args()
+    args = p.parse_args(argv)
     steps_list = [int(s) for s in args.steps.split(",")]
     defense_list = args.defenses.split(",")
     for spec in defense_list:  # fail on a typo now, not an hour in

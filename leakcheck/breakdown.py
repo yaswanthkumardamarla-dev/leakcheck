@@ -1,6 +1,6 @@
 """Break a finished run down by value format, as markdown tables.
 
-    python -m scripts.breakdown results/gpu-1000.json [--setting defense=none,steps=20,beam=1]
+    leakcheck breakdown results/gpu-1000.json [--setting defense=none,steps=20,beam=1]
 
 Splits dates by how they're written, amounts by meaningful digits, and the rest by record type, to show
 which formats leak.
@@ -26,11 +26,11 @@ def group_of(kind: str, value: str, parts: list[str], domain: str) -> str:
     return domain
 
 
-def main():
-    p = argparse.ArgumentParser()
+def main(argv: list[str] | None = None):
+    p = argparse.ArgumentParser(prog="leakcheck breakdown", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("summary", type=Path)
     p.add_argument("--setting", help="default: the undefended 20-step setting")
-    args = p.parse_args()
+    args = p.parse_args(argv)
 
     raw = args.summary.parent / "raw" / args.summary.stem / "guesses.jsonl"
     if args.setting is None:
