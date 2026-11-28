@@ -8,6 +8,8 @@ dynamic = ["version"]
 description = "Measure how much personal data an inversion attack recovers from text embeddings, and what defenses cost."
 readme = "README.md"
 requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
 # Ranges known to work; requirements.txt pins the exact versions the published results used.
 dependencies = [
     "torch>=2.4",

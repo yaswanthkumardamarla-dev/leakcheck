@@ -198,3 +198,7 @@ a free Kaggle GPU. `pytest` runs the tests.
 - [x] Defenses: Gaussian noise, quantization, with retrieval-quality cost
 - [x] `leakcheck` command and HTML report
 - [ ] Interactive demo
+
+## License
+
+MIT. See [LICENSE](LICENSE).
