@@ -24,6 +24,21 @@ from leakcheck.pii import generate
 from leakcheck.score import score_record, summarize
 
 
+def invert_fitting_memory(inverter, emb: torch.Tensor, steps: int, beam: int) -> list[str]:
+    """Invert a batch; if the GPU runs out of memory, split it in half and retry each half. Beam search
+    needs far more memory per sentence, so a batch size that fits without it may not fit with it."""
+    try:
+        return inverter.invert(emb, steps=steps, beam_width=beam)
+    except torch.OutOfMemoryError:
+        if len(emb) == 1:
+            raise
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+        half = len(emb) // 2
+        print(f"    out of GPU memory at {len(emb)} sentences; retrying as {half} + {len(emb) - half}", flush=True)
+        return invert_fitting_memory(inverter, emb[:half], steps, beam) + invert_fitting_memory(inverter, emb[half:], steps, beam)
+
+
 def main(argv: list[str] | None = None):
     p = argparse.ArgumentParser(prog="leakcheck run", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--records", type=int, default=500)
@@ -91,7 +106,7 @@ def main(argv: list[str] | None = None):
             t = time.time()
             guesses = []
             for i in range(0, len(records), args.batch):
-                guesses += inverter.invert(stored[i : i + args.batch], steps=steps, beam_width=args.beam)
+                guesses += invert_fitting_memory(inverter, stored[i : i + args.batch], steps, args.beam)
                 print(f"  {key}: {len(guesses)}/{len(records)} ({time.time() - t:.0f}s)", flush=True)
             seconds = time.time() - t
 

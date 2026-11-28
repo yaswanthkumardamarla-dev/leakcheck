@@ -38,7 +38,7 @@ Defenses and their search cost (`defenses-1000`, about 75 minutes):
 
 A stronger attacker: beam search over 4 candidate sentences per step (`beam4-1000`, about 2 hours):
 ```python
-!python -m leakcheck.run --records 1000 --steps 20 --beam 4 --batch 32 --defenses none,noise:0.5,noise:1,binary --name beam4-1000 --out /kaggle/working/results
+!PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python -m leakcheck.run --records 1000 --steps 20 --beam 4 --batch 16 --defenses none,noise:0.5,noise:1,binary --name beam4-1000 --out /kaggle/working/results
 ```
 
 Results are written after each defense, so a run cut short keeps what finished. If a run fails,
