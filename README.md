@@ -2,6 +2,8 @@
 
 **How much personal data can someone recover from your text embeddings?**
 
+**[Watch the attack replay](https://huggingface.co/spaces/ykdamarla/leakcheck)** · [Full report](https://ykdamarla-leakcheck.static.hf.space/report.html)
+
 Teams often store embeddings instead of raw text in vector databases, RAG indexes and analytics
 pipelines, on the assumption that a vector is "just numbers." It isn't. Embedding inversion attacks
 ([vec2text](https://arxiv.org/abs/2310.06816), Morris et al. 2023) rebuild the original text from
@@ -174,6 +176,10 @@ leakcheck report results/my-run.json      # writes results/my-run.html
 - `leakcheck rescore results/defenses-1000.json` re-grades saved guesses after a scorer change,
   without rerunning the attack.
 
+**Live demo, locally:** `pip install gradio==6.15.0`, then `python space/app.py`, and open the address it
+prints. Type any sentence and watch it get rebuilt step by step. (The hosted demo is a replay of recorded
+runs, built by `demo/build.py`: free hosting for a live model now needs a paid Hugging Face plan.)
+
 The first run downloads about 2 GB of models. [kaggle/README.md](kaggle/README.md) shows how to run on
 a free Kaggle GPU. `pytest` runs the tests.
 
@@ -197,7 +203,7 @@ a free Kaggle GPU. `pytest` runs the tests.
 - [x] Full GPU run (Kaggle) with first results
 - [x] Defenses: Gaussian noise, quantization, with retrieval-quality cost
 - [x] `leakcheck` command and HTML report
-- [ ] Interactive demo
+- [x] Demo: [step-by-step replay](https://huggingface.co/spaces/ykdamarla/leakcheck), plus a live version to run locally
 
 ## License
 

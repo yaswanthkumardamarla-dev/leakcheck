@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>leakcheck: watch an embedding turn back into text</title>
+<style>
+/* VOICE: a security finding, shown plainly. IDEA: a replay of the attack, step by step.
+   PICTURE: the attacker's guess, large, sharpening as you watch. COLOUR: leakcheck's report palette;
+   red marks what leaked. TYPE: system sans, monospace for the guess. LAYOUT: sentence list beside the player. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f9f9f9,#0b0b0b);--surface:light-dark(#ffffff,#191919);--ink:light-dark(#191919,#efefef);
+--ink-2:light-dark(#666666,#9c9c9c);--line:light-dark(#e7e7e7,#303030);--border:light-dark(rgba(11,11,11,.10),rgba(255,255,255,.10));
+--accent:light-dark(#257de0,#338ced);--leak:#dc3c3d;--part:#fbb315;--none:light-dark(#c2c2c2,#474747)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:1120px;margin:0 auto;padding:clamp(24px,4vw,48px) max(4vw,16px)}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 10px;text-wrap:balance;font-weight:650}
+.lede{color:var(--ink-2);max-width:720px;margin:0 0 24px}
+.lede a{color:var(--accent)}
+.grid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px}
+.list{padding:8px;max-height:640px;overflow-y:auto}
+.list h2{font-size:13px;font-weight:600;color:var(--ink-2);margin:6px 8px 8px}
+.item{display:block;width:100%;text-align:left;font:inherit;font-size:14px;line-height:1.4;color:var(--ink);background:none;
+  border:0;border-radius:8px;padding:9px 10px;cursor:pointer;min-height:44px}
+.item small{display:block;color:var(--ink-2);font-size:12px}
+.item:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.item[aria-current="true"]{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.item:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.player{padding:clamp(16px,3vw,28px)}
+.defs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.def{font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:999px;
+  padding:8px 14px;cursor:pointer;min-height:44px}
+.def small{color:var(--ink-2);margin-left:6px}
+.def[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.label{font-size:13px;color:var(--ink-2);margin:0 0 6px}
+.orig{font-size:17px;margin:0 0 22px}
+.guess{font:clamp(18px,2.4vw,24px)/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;margin:0;padding:18px 20px;
+  border-radius:10px;background:color-mix(in srgb,var(--ink) 4%,transparent);min-height:5.5em;overflow-wrap:anywhere}
+.guess mark{background:color-mix(in srgb,var(--leak) 16%,transparent);color:inherit;border-bottom:2px solid var(--leak)}
+mark.f{background:transparent;color:inherit;border-bottom:2px solid var(--none);padding:0 1px}
+mark.f.exact{border-color:var(--leak);background:color-mix(in srgb,var(--leak) 14%,transparent)}
+mark.f.partial{border-color:var(--part);background:color-mix(in srgb,var(--part) 18%,transparent)}
+.controls{display:flex;align-items:center;gap:14px;margin:18px 0 6px}
+.play{font:inherit;font-weight:600;color:#fff;background:var(--accent);border:0;border-radius:8px;padding:0 18px;min-height:44px;cursor:pointer;flex:none}
+input[type=range]{flex:1;accent-color:var(--accent);min-height:44px}
+.stepnum{font-variant-numeric:tabular-nums;color:var(--ink-2);font-size:14px;white-space:nowrap;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2);border:1px solid var(--border);border-radius:999px;padding:3px 11px;white-space:nowrap}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--none)}
+.chip.exact i{background:var(--leak)}.chip.partial i{background:var(--part)}
+.chip b{color:var(--ink);font-weight:600}
+.note{font-size:13px;color:var(--ink-2);margin:22px 0 0;max-width:720px}
+.note a{color:var(--accent)}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.list{max-height:260px}}
+@media(prefers-reduced-motion:reduce){.guess{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Watch an embedding turn back into text</h1>
+  <p class="lede">Each sentence below was turned into an embedding (768 numbers, as a vector database stores it).
+  An inversion attack (<a href="https://arxiv.org/abs/2310.06816">vec2text</a>) then rebuilt the text from those numbers
+  alone, refining its guess over 20 correction steps. Pick a sentence and a defense, and watch what comes back.</p>
+  <div class="grid">
+    <nav class="card list" aria-label="Sentences"><h2>Synthetic sentences (made-up people and values)</h2><div id="items"></div></nav>
+    <main class="card player">
+      <div class="defs" id="defs" role="group" aria-label="Defense applied before storing"></div>
+      <p class="label">Original sentence: sensitive values marked by how much of them the attacker has so far</p>
+      <p class="orig" id="orig"></p>
+      <p class="label" id="glabel"></p>
+      <p class="guess" id="guess" aria-live="polite"></p>
+      <div class="controls">
+        <button class="play" id="play" type="button">Play</button>
+        <input type="range" id="step" min="0" max="20" value="0" aria-label="Correction step">
+        <span class="stepnum" id="stepnum"></span>
+      </div>
+      <div class="chips" id="chips"></div>
+    </main>
+  </div>
+  <p class="note" id="note"></p>
+</div>
+<script>
+{
+const DATA = /*DATA*/null;
+const KIND = {name: "name", date: "date", amount: "amount", email: "email", phone: "phone"};
+const DOMAIN = {clinical: "Clinical note", invoice: "Invoice", crm: "CRM note", hr: "HR"};
+const LEVEL = {exact: "recovered exactly", partial: "partly recovered", none: "not recovered"};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const words = s => new Set((s.toLowerCase().match(/\w+/g) || []));
+const state = {rec: 0, def: DATA.defenses[0].id, step: 0, timer: null};
+const $ = id => document.getElementById(id);
+
+$("items").innerHTML = DATA.records.map((r, i) =>
+  `<button class="item" type="button" data-i="${i}"><small>${esc(DOMAIN[r.domain] || r.domain)}</small>${esc(r.text)}</button>`).join("");
+$("defs").innerHTML = DATA.defenses.map(d =>
+  `<button class="def" type="button" data-d="${esc(d.id)}">${esc(d.label)}<small>keeps ${d.search}% of search quality</small></button>`).join("");
+$("step").max = DATA.steps;
+$("note").innerHTML = `Every step shown was computed by the real attack (leakcheck ${esc(DATA.version)}, gtr-t5-base, 20 correction steps) and recorded;
+  this page replays it. Search quality is measured on the SciFact benchmark. To attack sentences of your own, run the live demo:
+  <a href="https://github.com/yaswanthkumardamarla-dev/leakcheck">github.com/yaswanthkumardamarla-dev/leakcheck</a>.`;
+
+function marked(text, fields, levels) {
+  const spans = fields.map((f, i) => ({at: text.indexOf(f.value), f, lv: levels[i]})).filter(s => s.at >= 0).sort((a, b) => a.at - b.at);
+  let out = "", pos = 0;
+  for (const s of spans) {
+    if (s.at < pos) continue;
+    out += esc(text.slice(pos, s.at)) + `<mark class="f ${s.lv}" title="${KIND[s.f.kind]}: ${LEVEL[s.lv]}">${esc(s.f.value)}</mark>`;
+    pos = s.at + s.f.value.length;
+  }
+  return out + esc(text.slice(pos));
+}
+
+function guessHtml(guess, original) {
+  const known = words(original);
+  let out = "", pos = 0;
+  for (const m of guess.matchAll(/\w+/g)) {
+    out += esc(guess.slice(pos, m.index)) + (known.has(m[0].toLowerCase()) ? `<mark>${esc(m[0])}</mark>` : esc(m[0]));
+    pos = m.index + m[0].length;
+  }
+  return out + esc(guess.slice(pos));
+}
+
+function render() {
+  const r = DATA.records[state.rec], s = r.runs[state.def][state.step];
+  $("orig").innerHTML = marked(r.text, r.fields, s.l);
+  $("glabel").textContent = state.step === 0 ? "Attacker's first guess (step 0): words that match the original are marked"
+    : `Attacker's guess after ${state.step} correction step${state.step === 1 ? "" : "s"}: words that match the original are marked`;
+  $("guess").innerHTML = guessHtml(s.g, r.text);
+  $("step").value = state.step;
+  $("stepnum").textContent = `step ${state.step} / ${DATA.steps}`;
+  $("chips").innerHTML = r.fields.map((f, i) => `<span class="chip ${s.l[i]}"><i></i>${KIND[f.kind]}: ${LEVEL[s.l[i]]}</span>`).join("")
+    + `<span class="chip"><b>${Math.round(s.f1 * 100)}%</b> of words back</span>`;
+  document.querySelectorAll(".item").forEach(b => b.setAttribute("aria-current", String(+b.dataset.i === state.rec)));
+  document.querySelectorAll(".def").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.d === state.def)));
+  $("play").textContent = state.timer ? "Pause" : (state.step === DATA.steps ? "Replay" : "Play");
+}
+
+function stop() { clearInterval(state.timer); state.timer = null; render(); }
+function play() {
+  if (state.step === DATA.steps) state.step = 0;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) { state.step = DATA.steps; return stop(); }
+  clearInterval(state.timer);
+  state.timer = setInterval(() => { if (state.step >= DATA.steps) return stop(); state.step++; render(); }, 420);
+  render();
+}
+
+$("items").addEventListener("click", e => { const b = e.target.closest(".item"); if (!b) return; state.rec = +b.dataset.i; state.step = 0; play(); });
+$("defs").addEventListener("click", e => { const b = e.target.closest(".def"); if (!b) return; state.def = b.dataset.d; state.step = 0; play(); });
+$("play").addEventListener("click", () => state.timer ? stop() : play());
+$("step").addEventListener("input", e => { clearInterval(state.timer); state.timer = null; state.step = +e.target.value; render(); });
+render();
+play();
+}
+</script>
+</body>
+</html>

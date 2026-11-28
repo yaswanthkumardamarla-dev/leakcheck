@@ -18,4 +18,6 @@ Type a sentence and watch an embedding inversion attack rebuild it from the vect
 without a defense. Code, method and full results:
 [github.com/yaswanthkumardamarla-dev/leakcheck](https://github.com/yaswanthkumardamarla-dev/leakcheck).
 
-This folder is the Space: `app.py` plus `requirements.txt`, which installs leakcheck from GitHub.
+Run it locally: `pip install gradio==6.15.0`, then `python space/app.py`. This folder is also ready to
+deploy as a Gradio Space (`requirements.txt` installs leakcheck from GitHub), which on Hugging Face
+needs a PRO plan; the free hosted demo is the replay in `demo/`.
